@@ -114,6 +114,8 @@
 .pke .sw .fg{position:absolute;top:0;bottom:0;width:90px;margin-left:-45px;left:-200px;background:radial-gradient(ellipse at center,#fff8,#ffb00077 35%,#0000 70%);pointer-events:none}
 .pke .sw .tx{position:absolute;inset:0;display:grid;place-items:center;letter-spacing:.22em;font-size:.95em;color:#ffe9b0;text-shadow:0 0 6px #000,0 0 10px #ffb000;pointer-events:none}
 .pke .row{display:flex;gap:8px;flex:0 0 auto}
+.pke .row{align-items:stretch;padding:0;background:none;border:0;border-radius:0;cursor:auto;margin:0}
+.pke .btn{display:block;gap:0;padding:0;font-weight:400;text-decoration:none}
 .pke .btn{font:inherit;flex:1;min-height:40px;border-radius:8px;border:1px solid #ffffff44;background:#0009;color:#ffd77a;letter-spacing:.16em;cursor:pointer}
 .pke .btn.lamp{flex:0 0 62px;min-height:0;font-size:.78em;letter-spacing:.08em;line-height:1.25;padding:2px}
 .pke .btn.on{background:#ffb000;color:#140a02;border-color:#ffb000;box-shadow:0 0 14px #ffb000aa}
@@ -122,7 +124,7 @@
 .pke .scan button canvas{width:36px;height:36px;display:block}
 .pke .scan button.on{border-color:#7dffc8;color:#d8ffe2;box-shadow:0 0 10px #2bff6a66,inset 0 0 12px #2bff6a22}
 .pke .log{flex:0 0 auto;height:calc(5 * 1.45em + 14px);font-size:.85em;line-height:1.45;background:#060606;border-radius:6px;padding:7px 9px;overflow:hidden;box-shadow:inset 0 2px 10px #000}
-.pke .log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pke .log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0;border:0}
 .pke .log div:nth-child(n+3){opacity:.8}.pke .log div:nth-child(n+5){opacity:.55}
 .pke .lc-routine{color:#b98f4a}.pke .lc-boot{color:#ffe9d0;text-shadow:0 0 6px #ff8a00}.pke .lc-advisory{color:#5fe3ff;text-shadow:0 0 6px #35b2e8}
 .pke .lc-warn{color:#ffc24a;text-shadow:0 0 6px #ff9a00}.pke .lc-fail{color:#ff5a46;text-shadow:0 0 8px #ff2a1a}.pke .lc-recover{color:#b6ff6a;text-shadow:0 0 6px #7dff3a}
