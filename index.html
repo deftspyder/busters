@@ -2403,13 +2403,14 @@ function openMenu() {
       try { await navigator.clipboard.writeText(url); toast('Link copied: busters.app'); } catch (e) { toast('busters.app'); }
     };
     $('#how', s).onclick = () => sheet(`<h3>How to use Busters</h3>
-      <p><b>Home</b>: what needs your answer, every event coming up, and announcements. Tap an event to answer Going, Maybe or No, or open its full brief.</p>
-      <p><b>Chat</b>: the same conversations as the ${esc(S.crew.short)} Discord, #rookies and each event's thread. Write here or there and everyone sees it.</p>
-      <p><b>Crew</b>: everyone in ${esc(S.crew.short)}, with search and the member map. Tap a Buster to see their profile.</p>
-      <p><b>Me</b>: your stats, dues and details, plus Settings (alerts, maps app) and Sign out.</p>
+      <p><b>Home</b>: the latest announcement and every event coming up. Answer Going, Maybe or Can't right on an event, or open it for times, places with directions, parking, notes and who's going. Each event has an Event chat button.</p>
+      <p><b>Chat</b>: the same conversations as the ${esc(S.crew.short)} Discord, #rookies and the chat for each event you're part of. Write here or there and everyone sees it. Photos posted in an event chat after the event are saved to the crew's photo folder automatically.</p>
+      <p><b>Crew</b>: everyone in ${esc(S.crew.short)}, with search. Tap a Buster to see their profile and how to reach them.${S.me && S.me.status === 'active' ? ' Full members also get the Crew map.' : ''}</p>
+      <p><b>Me</b>: your events this year (and the yearly minimum), hospital visits, money raised and what's coming up, plus your dues and details, where you choose what contact info the crew sees. Settings at the bottom has your alerts and, on iPhone, which maps app opens.</p>
       ${onTeam() ? '<p><b>Admin</b>: the dashboards for the jobs you have, like events, personnel or media.</p>' : ''}
-      <p>Top bar: the <b>cyclotron</b> opens Proton Pack Diagnostics, and the <b>QR</b> button shows donate codes to scan at events.</p>
-      <p><b>Add to your home screen</b> so Busters opens like an app: on iPhone tap Share, then "Add to Home Screen"; on Android tap the ⋮ menu, then "Install app".</p>
+      <p><b>Top bar</b>: the <b>cyclotron</b> opens Proton Pack Diagnostics (your pack, the ECU and the PKE meter), the <b>QR</b> button shows donate codes to scan at events, and ☰ has Share Busters and Send feedback.</p>
+      <p><b>Add to your home screen</b> so Busters opens like an app: on iPhone, in Safari tap Share, then "Add to Home Screen". On Android, in Chrome tap ⋮, then "Add to Home screen" or "Install app". In Firefox tap ⋮, then "Add app to Home screen".</p>
+      <p class="muted small">No pack sound? Close Busters fully and open it again.</p>
       <button class="btn" data-close>Got it</button>`);
   });
 }
