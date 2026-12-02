@@ -534,8 +534,10 @@ async function boot() {
   S.session = data.session;
   sb.auth.onAuthStateChange((ev, session) => {
     const had = !!S.session; S.session = session;
-    if (ev === 'SIGNED_IN' && !had) enter();
-    if (ev === 'SIGNED_OUT') renderGate();
+    // Never call Supabase from inside this callback: the auth lock is held here, so loading would wait forever
+    // (first sign-ins hung on "Loading..." and other open windows went black). Run it right after instead.
+    if (ev === 'SIGNED_IN' && !had) setTimeout(() => enter(), 0);
+    if (ev === 'SIGNED_OUT') setTimeout(() => renderGate(), 0);
   });
   if (!S.session) return renderGate();
   enter();
@@ -578,8 +580,14 @@ function renderGate(step = 'email', email = '') {
   const again = $('#again'); if (again) again.onclick = () => renderGate('email', email);
 }
 
+let entering = 0;
 async function enter(name) {
+  const me = ++entering;
   $('#app').innerHTML = '<div class="gate"><p class="muted" style="text-align:center">Loading...</p></div>';
+  // Safety net: if loading hangs, offer a way out instead of a stuck screen.
+  setTimeout(() => { if (me === entering && !S.me && /Loading\.\.\./.test($('#app').textContent)) {
+    $('#app').innerHTML = `<div class="gate"><div class="card"><h2>Still loading</h2><p class="muted">This is taking longer than it should. If Busters is open in another window, close it, then try again.</p><button class="btn primary" id="re">Try again</button></div></div>`;
+    $('#re').onclick = () => location.reload(); } }, 15000);
   let res;
   try { res = await rpc('enter_crew', { p_slug: CREW_SLUG, p_name: name || null }); } catch (e) { return renderGate(); }
   if (res.status === 'need_name') return renderNeedName();
