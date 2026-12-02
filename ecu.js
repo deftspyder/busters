@@ -509,7 +509,7 @@
       a.f.frequency.setTargetAtTime(300 + ag * 600 + (st.insp ? 500 : 0), now, .25); a.g.gain.setTargetAtTime(.05 + ag * .03, now, .3);
     }
     function startOwn() {
-      try { const ac = api.audioCtx && api.audioCtx.state !== 'closed' ? api.audioCtx : new (window.AudioContext || window.webkitAudioContext)(); api.audioCtx = null; if (ac.state === 'suspended') ac.resume().catch(() => {});
+      try { const ac = api.audioCtx && api.audioCtx.state !== 'closed' ? api.audioCtx : (window.bustersSpeaker && window.bustersSpeaker(), new (window.AudioContext || window.webkitAudioContext)()); api.audioCtx = null; if (ac.state === 'suspended') ac.resume().catch(() => {});
         const g = ac.createGain(), f = ac.createBiquadFilter(), o1 = ac.createOscillator(), o2 = ac.createOscillator();
         o1.type = 'sawtooth'; o2.type = 'sine'; f.type = 'lowpass'; g.gain.value = 0; o1.connect(f); o2.connect(f); f.connect(g); g.connect(ac.destination); o1.start(); o2.start();
         ownAudio = { ac, g, f, o1, o2 }; } catch (e) { /* no sound */ }

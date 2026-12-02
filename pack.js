@@ -553,7 +553,7 @@
     // sound (off until tapped): a low hum that rises with the mode
     function startAudio() {
       try {
-        const ac = sharedAc && sharedAc.state !== 'closed' ? sharedAc : new (window.AudioContext || window.webkitAudioContext)(); sharedAc = null; if (ac.state === 'suspended') ac.resume().catch(() => {});
+        const ac = sharedAc && sharedAc.state !== 'closed' ? sharedAc : (window.bustersSpeaker && window.bustersSpeaker(), new (window.AudioContext || window.webkitAudioContext)()); sharedAc = null; if (ac.state === 'suspended') ac.resume().catch(() => {});
         const g = ac.createGain(), f = ac.createBiquadFilter(), o1 = ac.createOscillator(), o2 = ac.createOscillator();
         o1.type = 'sawtooth'; o2.type = 'sine'; f.type = 'lowpass'; f.frequency.value = 600; g.gain.value = 0;
         o1.connect(f); o2.connect(f); f.connect(g); g.connect(ac.destination); o1.start(); o2.start();

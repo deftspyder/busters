@@ -317,7 +317,7 @@
     function tone(a) { if (!a) return; pack = a; const now = a.ac.currentTime, l = st.lvl;
       a.o1.frequency.setTargetAtTime(110 + l * 520, now, .12); a.o2.frequency.setTargetAtTime(220 + l * 1040, now, .12);
       a.f.frequency.setTargetAtTime(500 + l * 2600, now, .12); a.g.gain.setTargetAtTime(sampled() ? 0 : .012 + l * .04, now, .15); }
-    function startOwn() { try { const c = api.audioCtx && api.audioCtx.state !== 'closed' ? api.audioCtx : new (window.AudioContext || window.webkitAudioContext)(); api.audioCtx = null; if (c.state === 'suspended') c.resume().catch(() => {});
+    function startOwn() { try { const c = api.audioCtx && api.audioCtx.state !== 'closed' ? api.audioCtx : (window.bustersSpeaker && window.bustersSpeaker(), new (window.AudioContext || window.webkitAudioContext)()); api.audioCtx = null; if (c.state === 'suspended') c.resume().catch(() => {});
       const g = c.createGain(), f = c.createBiquadFilter(), o1 = c.createOscillator(), o2 = c.createOscillator();
       o1.type = 'sawtooth'; o2.type = 'sine'; f.type = 'lowpass'; g.gain.value = 0; o1.connect(f); o2.connect(f); f.connect(g); g.connect(c.destination); o1.start(); o2.start();
       own = { ac: c, g, f, o1, o2 }; } catch (e) { /* no sound */ } }
