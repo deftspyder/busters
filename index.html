@@ -1592,10 +1592,10 @@ function renderCrew(m) {
   const list = S.people.filter(p => ['active', 'rookie'].includes(p.status));
   m.innerHTML = `<div class="sec"><h2>Crew <span class="muted" style="font-family:'DM Sans';font-size:14px;letter-spacing:0">${list.filter(p => p.status === 'active').length} members, ${list.filter(p => p.status === 'rookie').length} rookies</span></h2>
     <input class="in" id="cq" placeholder="Search names, callsigns, roles" value="${esc(crewQ)}"></div>
-    <details class="card mapbox" id="mapbox"${crewMapOpen ? ' open' : ''}><summary><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14"/><path d="M15 6v14"/></svg><span>Crew map</span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+    ${S.me && S.me.status === 'active' ? `<details class="card mapbox" id="mapbox"${crewMapOpen ? ' open' : ''}><summary><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14"/><path d="M15 6v14"/></svg><span>Crew map</span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
     ${S.settings && S.settings.members_map_mid ? `<div><iframe class="mmap gmap" title="Crew map" data-src="https://www.google.com/maps/d/embed?mid=${encodeURIComponent(S.settings.members_map_mid)}&ehbc=000000"></iframe>
       <div class="small" style="padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="muted" style="flex:1;min-width:180px">Members, meetup spots and film locations. Open it once in Google Maps and it stays under Saved, Maps.</span><a class="btn sm primary" href="https://www.google.com/maps/d/viewer?mid=${encodeURIComponent(S.settings.members_map_mid)}" target="_blank" rel="noopener">Open in Google Maps</a></div></div>` : `<div><div id="mmap" class="mmap"></div>
-      <div class="small" style="padding:10px 12px;display:flex;gap:8px;align-items:center"><span class="muted" id="mmcount">Loading the member map...</span><a href="#" id="mmme" style="margin-left:auto;color:var(--cyan)">${S.me && S.me.show_on_map && S.me.city ? 'Your map settings' : 'Add yourself'}</a></div></div>`}</details>
+      <div class="small" style="padding:10px 12px;display:flex;gap:8px;align-items:center"><span class="muted" id="mmcount">Loading the member map...</span><a href="#" id="mmme" style="margin-left:auto;color:var(--cyan)">${S.me && S.me.show_on_map && S.me.city ? 'Your map settings' : 'Add yourself'}</a></div></div>`}</details>` : ''}
     <div class="sec crewgrid" id="cl"></div>`;
   const draw = () => {
     const q = crewQ.toLowerCase();
@@ -1612,7 +1612,7 @@ function renderCrew(m) {
     const f = $('.gmap'); if (f) f.src = f.dataset.src;
     else if ($('#mmap')) drawMemberMap();
   };
-  $('#mapbox').ontoggle = () => { crewMapOpen = $('#mapbox').open; if (crewMapOpen) showMap(); };
+  if ($('#mapbox')) $('#mapbox').ontoggle = () => { crewMapOpen = $('#mapbox').open; if (crewMapOpen) showMap(); };
   if (crewMapOpen) showMap();
 }
 function openPerson(id) {
