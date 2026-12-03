@@ -2014,7 +2014,7 @@ function renderTeam(m) {
   wireDiscord();
   const lg = $('#log'); if (lg) lg.onclick = () => show(renderLog);
   wireRows(m);
-  m.querySelectorAll('[data-join]').forEach(r => r.onclick = () => reviewJoin(personById(r.dataset.join)));
+  m.querySelectorAll('[data-join]').forEach(r => r.onclick = async () => { await loadJoinMatches(); reviewJoin(personById(r.dataset.join)); });
   m.querySelectorAll('[data-fin]').forEach(r => r.onclick = ev => { ev.stopPropagation(); finishEvent(r.dataset.fin); });
   m.querySelectorAll('[data-prop]').forEach(r => r.onclick = ev => { ev.stopPropagation(); reviewProposal(S.events.find(e => e.id === r.dataset.prop)); });
 }
@@ -2026,11 +2026,31 @@ const ROLES = [
   ['fundraising', 'Fundraising', 'Admin, then Fundraising: money raised, publishing credit, Give Back goal and donate codes', ['fundraising']],
   ['admin', 'Crew admin', 'Everything for the crew, including Fundraising and announcements', ['crew_admin']]
 ];
+// Join requests that look like an existing member who signed in with an email Busters didn't have (migration 086).
+let joinMatches = {};
+async function loadJoinMatches() {
+  try { const { data } = await sb.rpc('join_matches', { p_crew: S.crew.id }); joinMatches = {};
+    (data || []).forEach(m => (joinMatches[m.pending_id] = joinMatches[m.pending_id] || []).push(m)); } catch (e) { joinMatches = {}; }
+}
+function matchLine(id) {
+  return (joinMatches[id] || []).map(m => `<div class="small" style="margin-top:6px;color:var(--cyan)">Looks like <b>${esc(m.member_name)}</b> <span class="dim tiny">(${esc(m.reason)})</span>
+    <button class="btn sm" style="margin-left:6px" data-link="${id}:${m.member_id}">Link</button></div>`).join('');
+}
+function wireLinks(root, after) {
+  root.querySelectorAll('[data-link]').forEach(b => b.onclick = async e => {
+    e.stopPropagation();
+    const [pid, mid] = b.dataset.link.split(':'); const m = (joinMatches[pid] || []).find(x => x.member_id === mid);
+    if (!m || !confirmBox(`Link this sign-in to ${m.member_name}? They'll get into ${m.member_name}'s account and this request goes away.`)) return;
+    b.disabled = true;
+    try { await rpc('link_join', { p_pending: pid, p_member: mid }); } catch (_) { b.disabled = false; return; }
+    toast('Linked to ' + m.member_name); closeSheet(); await refresh(); await loadJoinMatches(); if (after) after();
+  });
+}
 function reviewJoin(p) {
-  sheet(`<h3>${esc(p.full_name)} wants to join</h3><p class="muted small">Approve with a starting preset. You can fine-tune abilities later from Crew.</p>
+  sheet(`<h3>${esc(p.full_name)} wants to join</h3>${matchLine(p.id)}<p class="muted small">Approve with a starting preset. You can fine-tune abilities later from Crew.</p>
     <div class="seg" id="ps">${PRESETS.map((x, i) => `<button class="${i === 0 ? 'on' : ''}" data-v="${x}">${x === 'Events team' ? 'Events' : x}</button>`).join('')}</div>
     <div class="btns" style="margin-top:14px"><button class="btn primary" id="ok">Approve</button><button class="btn danger" id="no">Decline</button><button class="btn ghost" data-close>Later</button></div>`, s => {
-    let preset = 'Member';
+    let preset = 'Member'; wireLinks(s);
     s.querySelectorAll('#ps button').forEach(b => b.onclick = () => { preset = b.dataset.v; s.querySelectorAll('#ps button').forEach(x => x.classList.toggle('on', x === b)); });
     $('#ok', s).onclick = async () => { await rpc('decide_member', { p_person: p.id, p_approve: true, p_preset: preset }); closeSheet(); toast('Approved'); refresh(); };
     $('#no', s).onclick = async () => { if (!confirmBox('Decline ' + p.full_name + '?')) return; await rpc('decide_member', { p_person: p.id, p_approve: false, p_preset: null }); closeSheet(); refresh(); };
@@ -2079,6 +2099,7 @@ async function personnelList(box) {
   try { rosterData = await rpc('personnel_roster', { p_crew: S.crew.id }); } catch (e) { box.innerHTML = '<div class="empty">The Personnel list could not load right now.</div>'; return; }
   // Registry checks for applicants (Waiting). Only the outcome, who and when are kept, never what was found.
   const { data: rc } = await sb.rpc('registry_checks_for', { p_crew: S.crew.id }); regChecks = Object.fromEntries((rc || []).map(r => [r.person_id, r]));
+  await loadJoinMatches();
   const yr = +todayISO().slice(0, 4);
   const bday = b => b ? fmtDay('2000-' + b, { month: 'short', day: 'numeric' }) : '';
   const line = (k, v) => v ? `<div class="kv"><span>${k}</span><b>${v}</b></div>` : '';
@@ -2116,7 +2137,7 @@ async function personnelList(box) {
       + rows.map(p => `<div class="prow${rosterOpen.has(p.id) ? ' open' : ''}" data-pr="${p.id}">
         <div class="pgrid"><button class="pexp" data-px="${p.id}" aria-expanded="${rosterOpen.has(p.id)}" aria-label="Show details for ${esc(p.full_name)}">›</button>
           <div data-px="${p.id}" style="cursor:pointer;min-width:0"><div class="pname">${esc(p.full_name)}</div>${roleTags(p) ? `<div class="ptags pc-roles-m">${roleTags(p)}</div>` : ''}</div>
-          <div>${statusPill(p.status, p.honorary)}${p.status === 'pending' ? (regChecks[p.id] ? (regChecks[p.id].outcome === 'clear' ? '<div class="tiny" style="color:var(--good);margin-top:3px">Megan\'s: pass</div>' : '<div class="tiny" style="color:var(--bad);margin-top:3px">Megan\'s: fail</div>') : '<div class="tiny" style="color:var(--warn);margin-top:3px">Megan\'s: check</div>') : ''}</div>
+          <div>${statusPill(p.status, p.honorary)}${p.status === 'pending' ? (regChecks[p.id] ? (regChecks[p.id].outcome === 'clear' ? '<div class="tiny" style="color:var(--good);margin-top:3px">Megan\'s: pass</div>' : '<div class="tiny" style="color:var(--bad);margin-top:3px">Megan\'s: fail</div>') : '<div class="tiny" style="color:var(--warn);margin-top:3px">Megan\'s: check</div>') : ''}${p.status === 'pending' ? matchLine(p.id) : ''}</div>
           <div class="ptags pc-roles">${roleTags(p) || '<span class="dim tiny">None</span>'}</div>
           <div>${duesPill(duesFor(p, yr))}</div>
           <button class="xedit" data-pe="${p.id}" title="Edit" aria-label="Edit ${esc(p.full_name)}">${PEN}</button></div>
@@ -2124,6 +2145,7 @@ async function personnelList(box) {
     $('#pcnt').textContent = rows.length + ' shown';
     box.querySelectorAll('[data-px]').forEach(b => b.onclick = () => { const id = b.dataset.px; rosterOpen.has(id) ? rosterOpen.delete(id) : rosterOpen.add(id); draw(); });
     box.querySelectorAll('[data-pe]').forEach(b => b.onclick = () => editPerson(rosterData.find(x => x.id === b.dataset.pe), () => personnelList(box)));
+    wireLinks(box, () => personnelList(box));
     box.querySelectorAll('[data-megx]').forEach(b => b.onclick = () => { const id = b.dataset.megx; megEdit.has(id) ? megEdit.delete(id) : megEdit.add(id); draw(); });
     box.querySelectorAll('[data-meg]').forEach(b => b.onclick = async () => { const [id, v] = b.dataset.meg.split(':'); const p = rosterData.find(x => x.id === id); const r = regChecks[id];
       if (v === 'check') {
